@@ -12,15 +12,16 @@ const VIEWPORTS = [
   { width: 390, height: 844 },
 ];
 
-// the release the page describes (release-1108: studio 0.16.1, crew 0.18.1, garden 12.66.1, estate 0.32.1), as it
+// the release the page describes (release-1129: studio 0.20.0, crew 0.23.0, garden 12.69.3, estate 0.38.1), as it
 // must show them; OLD are the releases before it, which must be gone from the page
 const CURRENT = [
-  { repo: 'wicked-studio', ver: '0.16.1', tag: 'v0.16.1' },
-  { repo: 'wicked-crew', ver: '0.18.1', tag: 'v0.18.1' },
-  { repo: 'wicked-garden', ver: '12.66.1', tag: 'v12.66.1' },
-  { repo: 'wicked-estate', ver: '0.32.1', tag: 'v0.32.1' },
+  { repo: 'wicked-studio', ver: '0.20.0', tag: 'v0.20.0' },
+  { repo: 'wicked-crew', ver: '0.23.0', tag: 'v0.23.0' },
+  { repo: 'wicked-garden', ver: '12.69.3', tag: 'v12.69.3' },
+  { repo: 'wicked-estate', ver: '0.38.1', tag: 'v0.38.1' },
 ];
-const OLD = ['0.14.1', '0.15.0', '0.16.13', '0.17.0', '0.18.0', '12.63.0', '12.64.0', '12.66.0', '0.31.0', '0.32.0', '0.15.21', '0.15.24', '0.15.28', '0.15.32', '30 standard MCP tools'];
+// (0.17.0 and 0.18.0 left this list: they are interactive's and core-ts's current releases)
+const OLD = ['0.14.1', '0.15.0', '0.16.13', '0.16.1', '0.18.1', '12.63.0', '12.64.0', '12.66.0', '12.66.1', '0.31.0', '0.32.0', '0.32.1', '0.15.21', '0.15.24', '0.15.28', '0.15.32', '0.15.34', '30 standard MCP tools', '0.16.0', '0.9.0', '33 standard MCP tools', '114 languages', 'Agents page', 'Docker, Podman', 'Colima or OrbStack'];
 
 function watch(page: Page, baseURL: string) {
   const errors: string[] = [];
@@ -152,8 +153,8 @@ test('the components show today\'s releases', async ({ page, request }) => {
   expect((await page.content()).toLowerCase()).not.toContain('coming soon');
   // under the hood, in the parts view: core-ts and interactive at today's tags
   await page.goto('/#parts', { waitUntil: 'networkidle' });
-  await expect(page.locator('#pc-core > span:last-child')).toHaveText('core-ts 0.15.34');
-  await expect(page.locator('#pc-interactive > span:last-child')).toHaveText('0.16.0');
+  await expect(page.locator('#pc-core > span:last-child')).toHaveText('core-ts 0.18.0');
+  await expect(page.locator('#pc-interactive > span:last-child')).toHaveText('0.17.0');
   const html = await (await request.get('/')).text();
   for (const old of OLD) expect(html.includes(old), old).toBe(false);
   // the install flow is the installer, then wicked-crew serve, then the local URL (never npx wicked-crew serve alone)
@@ -161,7 +162,7 @@ test('the components show today\'s releases', async ({ page, request }) => {
   // the no-JavaScript fallback carries the whole flow
   expect(html).toContain('<code>npx wicked-installer</code>, then <code>wicked-crew serve</code>, then open http://127.0.0.1:7701</li>');
   // the installer's visible version, not only its tag
-  expect(pageData().COMP.find((c: any) => c.id === 'installer').ver).toBe('0.9.0');
+  expect(pageData().COMP.find((c: any) => c.id === 'installer').ver).toBe('0.11.7');
   // studio's and crew's own install lines: the installer, then serve, then the local URL
   for (const id of ['studio', 'crew']) {
     const c = pageData().COMP.find((x: any) => x.id === id);
@@ -176,20 +177,20 @@ test('the components show today\'s releases', async ({ page, request }) => {
     expect(html, `${c.repo} tree`).toContain(`github.com/mikeparcewski/${c.repo}/tree/${c.tag}"`);
     expect(html, `${c.repo} notes`).toContain(`github.com/mikeparcewski/${c.repo}/blob/${c.tag}/CHANGELOG.md`);
   }
-  expect(html).toContain('github.com/mikeparcewski/wicked-core/blob/core-ts-v0.15.34/CHANGELOG.md');
+  expect(html).toContain('github.com/mikeparcewski/wicked-core/blob/core-ts-v0.18.0/CHANGELOG.md');
   // the product pages build their links from COMP's tags: pin them, and the rendered links on a product page
   const tags: Record<string, string> = Object.fromEntries(pageData().COMP.map((c: any) => [c.id, c.tag]));
   for (const c of CURRENT) expect(tags[c.repo.replace('wicked-', '')], c.repo).toBe(c.tag);
-  expect(tags.core).toBe('core-ts-v0.15.34');
-  expect(tags.interactive).toBe('v0.16.0');
-  // the installer stamps its npm latest (0.9.0), visible in the parts view and in the export's get-started line
-  expect(tags.installer).toBe('v0.9.0');
+  expect(tags.core).toBe('core-ts-v0.18.0');
+  expect(tags.interactive).toBe('v0.17.0');
+  // the installer stamps its npm latest (0.11.7), visible in the parts view and in the export's get-started line
+  expect(tags.installer).toBe('v0.11.7');
   await page.goto('/#/studio', { waitUntil: 'networkidle' });
   const hrefs = await page.locator('a[href*="github.com/mikeparcewski/wicked-studio/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.filter((h) => /\/tree\//.test(h!)).length, 'a GitHub tree link').toBeGreaterThan(0);
   expect(hrefs.filter((h) => /\/blob\/[^/]+\/CHANGELOG\.md/.test(h!)).length, 'a release-notes link').toBeGreaterThan(0);
-  for (const h of hrefs) if (/\/(tree|blob)\//.test(h!)) expect(h).toMatch(/\/(tree|blob)\/v0\.16\.1(\/|$)/);
-  expect(html).toContain('github.com/mikeparcewski/wicked-interactive/blob/v0.16.0/CHANGELOG.md');
+  for (const h of hrefs) if (/\/(tree|blob)\//.test(h!)) expect(h).toMatch(/\/(tree|blob)\/v0\.20\.0(\/|$)/);
+  expect(html).toContain('github.com/mikeparcewski/wicked-interactive/blob/v0.17.0/CHANGELOG.md');
 });
 
 test('production settings: the title, no design notes or mockup wording, and media queries Safari before 16.4 understands', async ({ page, request }) => {
@@ -356,4 +357,37 @@ test('the footer\'s "wicked good." is bigger: 60 px on a laptop, 40 px on a phon
     await page.goto('/', { waitUntil: 'networkidle' });
     expect(await page.locator('.fam-ft .footer-title').evaluate((el) => getComputedStyle(el).fontSize)).toBe(px);
   }
+});
+
+test('one agent signed in: starting again with a stand-in counts as checked only after the stand-in runs the review (release-1129 review)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('[data-case="bug"]').first().click();
+  const ctl = (k: number) => page.locator(`[data-ctl="${k}"]`);
+  const act = async (k: number, a: string) => { const b = ctl(k).locator(`[data-act="${a}"]`); await b.scrollIntoViewIfNeeded(); await b.click(); };
+  await act(0, 'plan');
+  await act(2, 'build');
+  await ctl(3).locator('[data-sw="canReview"]').click();
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('No other agent can review, so the job stops. You can start it again with a stand-in.');
+  await act(3, 'reduced');
+  await act(2, 'build');
+  // consent is not a check: the review is still to run, and the receipt says so
+  await expect(ctl(3).locator('[data-act="review"]')).toBeEnabled();
+  await expect(ctl(3)).toContainText('You started it again with a stand-in. Run the review');
+  await expect(page.locator('body')).not.toContainText('By a stand-in, not an independent review');
+  // acceptance waits for the stand-in's check
+  await expect(ctl(4)).toContainText('Nothing to check yet: the check in step 4');
+  await expect(ctl(4).locator('[data-act="qe"]')).toHaveCount(0);
+  // a stand-in that finds a problem sends the work back, as any reviewer does
+  await ctl(3).locator('[data-sw="fails"]').click();
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('Sent back to the builder');
+  await expect(page.locator('body')).not.toContainText('By a stand-in, not an independent review');
+  await ctl(3).locator('[data-sw="fails"]').click();
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('A stand-in checked it');
+  await expect(ctl(3)).toContainText('never counted as an independent review');
+  await expect(page.locator('body')).toContainText('By a stand-in, not an independent review');
+  await expect(ctl(4).locator('[data-act="qe"]')).toHaveCount(1);
 });

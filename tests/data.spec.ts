@@ -106,33 +106,41 @@ test('release claims keep their qualifiers (release-1104 review): the Agents box
   const some = (re: RegExp, min = 1) => { const ls = say(re).filter((l) => l.length > 90); expect(ls.length, String(re)).toBeGreaterThanOrEqual(min); return ls; };
   // publishing: consent before the build, and nothing pushed or deployed
   for (const l of some(/[Pp]ublish(ing)? an app/, 2)) expect(l, l).toMatch(/consent/);
-  expect(crew.news[5]).toMatch(/Nothing is pushed, and wicked deploys nothing/);
-  expect(crew.news[5]).toMatch(/public only when every query is public and the app has no action/);
-  // the embed snippet is only for a public app whose every query is public and that has no actions
-  for (const l of some(/embed snippet/)) { expect(l, l).toMatch(/every query public/); expect(l, l).toMatch(/no actions/); }
+  expect(row('D9')).toMatch(/nothing is pushed or deployed/);
+  expect(row('K11')).toMatch(/signed-in viewers by default/);
   // review-change: judged off the authors AND nothing posted, both, on every full line and the D8 row
-  for (const l of [...some(/review-change|[Rr]eview a change/, 3), row('D8')]) {
+  for (const l of [...some(/review-change|[Rr]eview a change/), row('D8')]) {
     expect(l, l).toMatch(/wrote none of/);
     expect(l, l).toMatch(/[Nn]othing is posted/);
   }
   // the source pick narrows the registered data sources only
-  for (const l of some(/source pick|sources you picked|picked data sources/, 3)) { expect(l, l).not.toMatch(/read only the|every source/); expect(l, l).toMatch(/quer/); }
-  expect(studio.news[2]).toMatch(/its agents query only the sources you picked, and your repository keeps its usual access/);
-  expect(studio.news[2]).toMatch(/A source whose “Agents can query” switch is off cannot be picked\./);
-  // documents: a PDF with no readable text is set aside with the reason on the document path (and Start waits)
-  for (const l of [studio.news[1], crew.news[1], row('K9')]) expect(l, l).toMatch(/PDF with no readable text( \(a scan\))? is set aside,? with the reason/);
-  expect(crew.news[1]).toBe('Documents as a job input: the files a person attached or picked are staged read-only for the job. On Respond and Rework a PDF with no readable text is set aside with the reason and Start waits, and both end in a fidelity check that a failed draft never skips.');
-  // the pick narrows registered data sources only; the repository and crew's own services keep their access
-  expect(crew.news[2]).toBe('The web source: research reads the public web through crew’s data gate. A job with a source pick records it, and its agents query only the picked data sources, at every step and every re-plan; the repository and crew’s own services keep their usual access.');
-  expect(garden.news[2]).toBe('editor-scaffold also scaffolds a run plugin: a section in every studio job’s details, drawn from the job’s events, reading only the topics you approve when you install it.');
+  for (const l of some(/source pick|sources you picked|picked data sources/, 2)) { expect(l, l).not.toMatch(/read only the|every source/); expect(l, l).toMatch(/quer/); }
+  // documents: a PDF with no readable text is set aside with the reason on the document path
+  for (const l of [row('K9')]) expect(l, l).toMatch(/PDF with no readable text( \(a scan\))? is set aside,? with the reason/);
+  expect(row('K9')).toMatch(/a fidelity check runs before either lands/);
   // a demo with its data out of model context is reviewed by the person
-  for (const l of [studio.news[8], row('K13')]) expect(l, l).toMatch(/stays out of model context is reviewed by you/);
-  // the patch lines name exactly what the 0.16.1 and 0.18.1 changelogs say
-  expect(studio.news[0]).toBe('0.16.1 fixes: a repository folder that does not exist says so on the banner, the sidebar marks one current page, and a job that started nothing says so.');
-  expect(crew.news[0]).toBe('0.18.1: after a crew-only upgrade, crew says when your skills come from a wicked-garden older than the minimum it needs, and gives the command that fixes it. It bundles studio 0.16.1.');
+  for (const l of [row('K13')]) expect(l, l).toMatch(/stays out of model context is reviewed by you/);
+  // release-1129 (crew 0.23.0, studio 0.20.0). The patch lines name what the 0.20.0 and 0.23.0 changelogs say
+  expect(studio.news[0]).toBe('0.20.0 pairs with crew 0.23.0, which bundles it: a silent job no longer reads “Working” because of a late live update.');
+  expect(crew.news[0]).toBe('0.23.0 bundles studio 0.20.0 and retires the second-path environment variables; a host that still sets one gets a notice at start naming its replacement.');
+  // one agent signed in: a stand-in is never an independent review, and no line says the job only stops (crew README
+  // v0.22.0:182-192, studio 0.18.0 #1508)
+  for (const l of some(/stand-in/, 3)) expect(l, l).toMatch(/never counted as an independent review/);
+  for (const l of lines) expect(l, l).not.toMatch(/stops unless you launch it as/);
+  // GitLab delivery never reads a token; a secret's Preview writes nothing; Jira sends nothing before you confirm
+  expect(crew.news[1]).toMatch(/crew never reads or prints a GitLab token/);
+  expect(studio.news[7]).toMatch(/Preview checks the server with the value and writes nothing; Save writes it/);
+  // Replace/Add a secret is offered for stdio, http and OpenAPI-URL REST servers only; a pasted OpenAPI document gets
+  // neither (studio v0.20.0 src/components/McpToolsPage.tsx:409-413, secretAction)
+  for (const l of [...lines, ...COMP.flatMap((c: any) => c.news || [])].filter((l: string) => /keychain entry/.test(l))) {
+    expect(l, l).toMatch(/stdio or http MCP server, or a REST server registered from an OpenAPI URL/);
+    expect(l, l).toMatch(/pasted OpenAPI document offers neither/);
+  }
+  // each release date is the registry's publish date in UTC (npm time: crew 0.23.0 2026-11-30T00:04:38Z)
+  expect(crew.date).toBe('2026-11-30');
+  expect(studio.date).toBe('2026-11-29');
+  for (const l of some(/[Pp]ublish(es)?( a plan)? to (a )?Jira/, 2)) expect(l, l).toMatch(/[Nn]othing is sent until you confirm/);
   // phase plugins observe a job's events on consented topics: the reviewed lines, word for word
-  expect(studio.news[6]).toBe('Phase plugins: /plugin phase builds a plugin that adds a section to every job’s details, drawn from the job’s events. Installing it asks you to approve each event topic it reads; Plugins lists it, with off and Remove.');
-  expect(crew.news[7]).toBe('Phase plugins: a pack can install a run plugin that reads a job’s events on the topics its install consent grants.');
   expect(row('K12')).toBe('Phase plugins add a section to every job’s details, drawn from the job’s events; Plugins lists each one, with off and Remove.');
   expect(row('G10')).toBe('editor-scaffold scaffolds a run plugin, a section in every studio job’s details that reads only the event topics you approve.');
   for (const l of say(/[Pp]hase plugins?|run plugin/)) expect(l, l).not.toMatch(/intercept|adds? an? (step|check|review|gate|approval)|any (event )?topic|without (your )?consent/);
