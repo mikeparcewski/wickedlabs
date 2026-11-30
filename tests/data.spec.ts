@@ -107,8 +107,7 @@ test('release claims keep their qualifiers (release-1104 review): the Agents box
   // publishing: consent before the build, and nothing pushed or deployed
   for (const l of some(/[Pp]ublish(ing)? an app/, 2)) expect(l, l).toMatch(/consent/);
   expect(row('D9')).toMatch(/nothing is pushed or deployed/);
-  // the embed snippet is only for a public app whose every query is public and that has no actions
-  for (const l of say(/embed snippet/)) { expect(l, l).toMatch(/every query public/); expect(l, l).toMatch(/no actions/); }
+  expect(row('K11')).toMatch(/signed-in viewers by default/);
   // review-change: judged off the authors AND nothing posted, both, on every full line and the D8 row
   for (const l of [...some(/review-change|[Rr]eview a change/), row('D8')]) {
     expect(l, l).toMatch(/wrote none of/);
@@ -118,6 +117,7 @@ test('release claims keep their qualifiers (release-1104 review): the Agents box
   for (const l of some(/source pick|sources you picked|picked data sources/, 2)) { expect(l, l).not.toMatch(/read only the|every source/); expect(l, l).toMatch(/quer/); }
   // documents: a PDF with no readable text is set aside with the reason on the document path
   for (const l of [row('K9')]) expect(l, l).toMatch(/PDF with no readable text( \(a scan\))? is set aside,? with the reason/);
+  expect(row('K9')).toMatch(/a fidelity check runs before either lands/);
   // a demo with its data out of model context is reviewed by the person
   for (const l of [row('K13')]) expect(l, l).toMatch(/stays out of model context is reviewed by you/);
   // release-1129 (crew 0.23.0, studio 0.20.0). The patch lines name what the 0.20.0 and 0.23.0 changelogs say

@@ -21,7 +21,7 @@ const CURRENT = [
   { repo: 'wicked-estate', ver: '0.38.1', tag: 'v0.38.1' },
 ];
 // (0.17.0 and 0.18.0 left this list: they are interactive's and core-ts's current releases)
-const OLD = ['0.14.1', '0.15.0', '0.16.13', '0.16.1', '0.18.1', '12.63.0', '12.64.0', '12.66.0', '12.66.1', '0.31.0', '0.32.0', '0.32.1', '0.15.21', '0.15.24', '0.15.28', '0.15.32', '0.15.34', '30 standard MCP tools', '33 standard MCP tools', '114 languages', 'Agents page'];
+const OLD = ['0.14.1', '0.15.0', '0.16.13', '0.16.1', '0.18.1', '12.63.0', '12.64.0', '12.66.0', '12.66.1', '0.31.0', '0.32.0', '0.32.1', '0.15.21', '0.15.24', '0.15.28', '0.15.32', '0.15.34', '30 standard MCP tools', '0.16.0', '0.9.0', '33 standard MCP tools', '114 languages', 'Agents page', 'Docker, Podman', 'Colima or OrbStack'];
 
 function watch(page: Page, baseURL: string) {
   const errors: string[] = [];
@@ -357,4 +357,27 @@ test('the footer\'s "wicked good." is bigger: 60 px on a laptop, 40 px on a phon
     await page.goto('/', { waitUntil: 'networkidle' });
     expect(await page.locator('.fam-ft .footer-title').evaluate((el) => getComputedStyle(el).fontSize)).toBe(px);
   }
+});
+
+test('one agent signed in: starting again with a stand-in counts as checked only after the stand-in runs the review (release-1129 review)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('[data-case="bug"]').first().click();
+  const ctl = (k: number) => page.locator(`[data-ctl="${k}"]`);
+  const act = async (k: number, a: string) => { const b = ctl(k).locator(`[data-act="${a}"]`); await b.scrollIntoViewIfNeeded(); await b.click(); };
+  await act(0, 'plan');
+  await act(2, 'build');
+  await ctl(3).locator('[data-sw="canReview"]').click();
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('No other agent can review, so the job stops. You can start it again with a stand-in.');
+  await act(3, 'reduced');
+  await act(2, 'build');
+  // consent is not a check: the review is still to run, and the receipt says so
+  await expect(ctl(3).locator('[data-act="review"]')).toBeEnabled();
+  await expect(ctl(3)).toContainText('You started it again with a stand-in. Run the review');
+  await expect(page.locator('body')).not.toContainText('By a stand-in, not an independent review');
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('A stand-in checked it');
+  await expect(ctl(3)).toContainText('never counted as an independent review');
+  await expect(page.locator('body')).toContainText('By a stand-in, not an independent review');
 });

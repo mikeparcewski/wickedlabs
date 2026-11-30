@@ -179,7 +179,7 @@
   {
    "id": "C15",
    "component": "crew",
-   "line": "By default a different agent reviews the work. When none can, the job asks before it starts: sign in another agent, take a stand-in (a fresh session of a signed-in agent, labelled everywhere and never counted as an independent review), or launch it as reduced assurance, labelled the same way.",
+   "line": "By default a different agent reviews the work. When none can, the job asks you to sign in another agent, take a stand-in (a fresh session of a signed-in agent, labelled everywhere and never counted as an independent review), or launch it as reduced assurance, labelled the same way.",
    "status": "released"
   },
   {
