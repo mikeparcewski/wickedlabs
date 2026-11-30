@@ -376,8 +376,18 @@ test('one agent signed in: starting again with a stand-in counts as checked only
   await expect(ctl(3).locator('[data-act="review"]')).toBeEnabled();
   await expect(ctl(3)).toContainText('You started it again with a stand-in. Run the review');
   await expect(page.locator('body')).not.toContainText('By a stand-in, not an independent review');
+  // acceptance waits for the stand-in's check
+  await expect(ctl(4)).toContainText('Nothing to check yet: the check in step 4');
+  await expect(ctl(4).locator('[data-act="qe"]')).toHaveCount(0);
+  // a stand-in that finds a problem sends the work back, as any reviewer does
+  await ctl(3).locator('[data-sw="fails"]').click();
+  await act(3, 'review');
+  await expect(ctl(3)).toContainText('Sent back to the builder');
+  await expect(page.locator('body')).not.toContainText('By a stand-in, not an independent review');
+  await ctl(3).locator('[data-sw="fails"]').click();
   await act(3, 'review');
   await expect(ctl(3)).toContainText('A stand-in checked it');
   await expect(ctl(3)).toContainText('never counted as an independent review');
   await expect(page.locator('body')).toContainText('By a stand-in, not an independent review');
+  await expect(ctl(4).locator('[data-act="qe"]')).toHaveCount(1);
 });

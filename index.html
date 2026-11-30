@@ -1072,7 +1072,7 @@ var STEPS=[
    if(c==='ask'){if(!S.built)return notYet();return '<div class="row"><button type="button" class="btn primary" data-act="cite"'+(S.cite?' disabled':'')+'>Open a citation</button></div><div class="result" aria-live="polite">'+(S.cite?tag('ok','cited')+'You opened a file it read: <code>src/checkout/submit.ts</code>. (An example path.)':tag('idle','6 citations')+'The answer lists the files it read.')+'</div>';}
    if(!S.built)return notYet();
    var locked=S.rev==='pass'||S.rev==='wait'||S.rev==='esc'||S.rev==='halted'||S.rev==='stopped';
-   var h=sw('canReview',S.canReview,'Another agent can review',locked||S.reduced)+sw('fails',S.fails,'The review finds a problem',locked||S.reduced);
+   var h=sw('canReview',S.canReview,'Another agent can review',locked||S.reduced)+sw('fails',S.fails,'The review finds a problem',locked);
    h+='<div class="row"><button type="button" class="btn primary" data-act="review"'+(locked?' disabled':'')+'>'+(S.rev==='back'?'Review the new version':'Run the review')+'</button>';
    if(S.rev==='stopped')h+='<button type="button" class="btn" data-act="reduced">Start it again with a stand-in</button>';
    if(S.rev==='esc'||S.rev==='wait')h+='<button type="button" class="btn" data-act="sendback">Send it back</button><button type="button" class="btn" data-act="halt">Stop the job</button>';
@@ -1100,7 +1100,7 @@ var STEPS=[
 function notYet(what){return '<div class="result">'+tag('idle','not yet')+'Nothing to check yet: '+(what||'the work in step 3')+' hasn’t run. Scrolling past a step doesn’t do its work. <button type="button" class="btn small" data-go="'+(what?3:2)+'">Go back</button></div>';}
 function checked(){return S.built&&S.rev==='pass';}
 function reviewText(c){
- if(S.reduced)return S.rev==='pass'?tag('gate','stand-in')+'A stand-in checked it: a fresh session of a signed-in agent, labelled on the job, every gate, the delivery and the pull request, and never counted as an independent review.':tag('gate','stand-in')+'You started it again with a stand-in. Run the review: a fresh session of a signed-in agent checks it, labelled everywhere and never counted as an independent review.';
+ if(S.reduced&&(S.rev==='pass'||!S.rev))return S.rev==='pass'?tag('gate','stand-in')+'A stand-in checked it: a fresh session of a signed-in agent, labelled on the job, every gate, the delivery and the pull request, and never counted as an independent review.':tag('gate','stand-in')+'You started it again with a stand-in. Run the review: a fresh session of a signed-in agent checks it, labelled everywhere and never counted as an independent review.';
  if(S.rev==='pass')return tag('ok','passed')+'Codex reviewed it: pass'+(S.hand?(c==='deck'?' after a revision':' after '+S.hand+' hand-off'+(S.hand>1?'s':'')):'')+'.';
  if(S.rev==='stopped')return tag('fail','stopped')+'No other agent can review, so the job stops. You can start it again with a stand-in.';
  if(S.rev==='back')return c==='deck'?tag('warn','sent back')+'Sent back: the agent revises the draft. Clear the problem switch and review it again.':tag('warn','sent back')+'Sent back to the builder: hand-off '+S.hand+' of 3. Clear the problem switch to see it pass.';
@@ -1117,7 +1117,7 @@ function receipt(){
  li('Sandbox',S.plan?'ok':'todo',!S.plan?'Not yet: the job hasn’t started':S.sub?'Placeholders, plus the Claude sign-in token (guarded)':'Placeholders, not your keys');
  li(c==='ask'?'Read':c==='deck'?'Drafted':'Built',S.built?'ok':'todo',S.built?(c==='ask'?'14 files read, none changed':c==='deck'?'Version 1, in the document engine':'Claude Code · power mode, 2 turns'):'Not run yet');
  if(c==='ask')li('Sources',S.built?'ok':'todo',S.built?'6 citations'+(S.cite?' · you opened one':''):'None yet');
- else li('Checked',S.reduced?(S.rev==='pass'?'gate':'todo'):S.rev==='pass'?'ok':(S.rev==='stopped'||S.rev==='halted')?'fail':S.rev?'warn':'todo',S.reduced?(S.rev==='pass'?'By a stand-in, not an independent review':'Not reviewed yet'):S.rev==='pass'?'Codex: pass'+(S.hand?(c==='deck'?' (after a revision)':' (after '+S.hand+' hand-off'+(S.hand>1?'s':'')+')'):''):S.rev==='stopped'?'Stopped: no other agent could review':S.rev==='halted'?'Stopped by you':S.rev==='back'?(c==='deck'?'Sent back for a revision':'Sent back, hand-off '+S.hand+' of 3'):S.rev==='wait'||S.rev==='esc'?'Waiting for you':'Not reviewed yet');
+ else li('Checked',S.reduced&&S.rev==='pass'?'gate':S.reduced&&!S.rev?'todo':S.rev==='pass'?'ok':(S.rev==='stopped'||S.rev==='halted')?'fail':S.rev?'warn':'todo',S.reduced&&S.rev==='pass'?'By a stand-in, not an independent review':S.reduced&&!S.rev?'Not reviewed yet':S.rev==='pass'?'Codex: pass'+(S.hand?(c==='deck'?' (after a revision)':' (after '+S.hand+' hand-off'+(S.hand>1?'s':'')+')'):''):S.rev==='stopped'?'Stopped: no other agent could review':S.rev==='halted'?'Stopped by you':S.rev==='back'?(c==='deck'?'Sent back for a revision':'Sent back, hand-off '+S.hand+' of 3'):S.rev==='wait'||S.rev==='esc'?'Waiting for you':'Not reviewed yet');
  if(c==='bug')li('Acceptance',S.qe==='pass'?'ok':S.qe==='skipped'?'gate':'todo',S.qe==='pass'?'QE acceptance passed':S.qe==='skipped'?'Skipped by operator: “'+esc(S.reason)+'”':'Not run yet');
  if(c==='deck')li('Finished',S.pdf?'ok':S.edited?'ok':'todo',S.pdf?'Edited by you · PDF exported':S.edited?'Edited by you':'Not yet');
  var done=c==='bug'?(S.plan&&S.built&&checked()&&(S.qe==='pass'||S.qe==='skipped')):c==='ask'?(S.plan&&S.built):(S.plan&&S.built&&checked()&&S.pdf);
@@ -1132,7 +1132,7 @@ function caption(){
  if(i===0)return S.plan?'Started. Next: the agents get their sandboxes.':'Nothing has started. It starts only when you do.';
  if(i===1)return S.sub?'One key reaches the sandbox: the Claude sign-in token, and a guard watches for it.':'The agents work in sandboxes; your keys stay in the broker.';
  if(i===2)return !S.plan?'Not started, so nothing runs here.':S.built?(c==='ask'?'Read 14 files. Changed none.':c==='deck'?'Draft saved as version 1.':'The fix is written. It isn’t checked yet.'):'Ready to run when you are.';
- if(i===3){if(!S.built)return c==='ask'?'Nothing has been read yet, so there is nothing to cite.':'Nothing has been built yet, so there is nothing to check.';if(c==='ask')return S.cite?'You checked a source.':'The answer cites the files it read.';return S.rev==='halted'?'You stopped the job.':S.reduced?(S.rev==='pass'?'Checked by a stand-in: labelled everywhere it goes.':'Started again with a stand-in, which runs the review.'):S.rev==='pass'?'Checked by a different agent.':S.rev==='stopped'?'Stopped: no one else could check it.':S.rev==='back'?'Sent back to the builder.':S.rev?'Waiting for you.':'Built, not yet checked.';}
+ if(i===3){if(!S.built)return c==='ask'?'Nothing has been read yet, so there is nothing to cite.':'Nothing has been built yet, so there is nothing to check.';if(c==='ask')return S.cite?'You checked a source.':'The answer cites the files it read.';return S.rev==='halted'?'You stopped the job.':S.reduced&&S.rev==='pass'?'Checked by a stand-in: labelled everywhere it goes.':S.reduced&&!S.rev?'Started again with a stand-in, which runs the review.':S.rev==='pass'?'Checked by a different agent.':S.rev==='stopped'?'Stopped: no one else could check it.':S.rev==='back'?'Sent back to the builder.':S.rev?'Waiting for you.':'Built, not yet checked.';}
  if(i===4){if(c==='bug'&&S.qeErr)return 'Skipping takes a reason. Type one, then skip.';if(c==='ask')return 'Read-only: nothing to accept.';if(S.rev==='stopped'||S.rev==='halted')return 'The job stopped at step 4; nothing is delivered.';if(!checked())return 'Not checked yet, so nothing can be delivered.';if(c==='deck')return S.pdf?'Exported as a PDF.':'Waiting for your edit.';return S.qe==='pass'?'Acceptance passed.':S.qe==='skipped'?'Skipped, with your reason on the label.':'Delivery waits for acceptance.';}
  if((S.rev==='stopped'||S.rev==='halted')&&c!=='ask')return 'The job stopped at step 4; nothing was delivered. The receipt shows only what ran.';
  return reach()<5?'The job hasn’t finished. The receipt shows only what ran.':'The receipt says what ran, and what didn’t.';
@@ -1384,8 +1384,7 @@ function act(a,k){if(k===undefined)k=S.i;
  else if(a==='build'){S.built=true;}
  else if(a==='cite'){S.cite=true;}
  else if(a==='review'){
-  if(S.reduced){S.rev='pass';}
-  else if(!S.canReview){S.rev='stopped';}
+  if(!S.canReview&&!S.reduced){S.rev='stopped';}
   else if(S.fails){if(c==='deck'){S.rev='esc';}else if(S.hand>=3){S.rev='wait';}else{S.hand+=1;S.rev='back';}}
   else{S.rev='pass';}
  }
