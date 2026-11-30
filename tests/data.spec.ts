@@ -130,6 +130,15 @@ test('release claims keep their qualifiers (release-1104 review): the Agents box
   // GitLab delivery never reads a token; a secret's Preview writes nothing; Jira sends nothing before you confirm
   expect(crew.news[1]).toMatch(/crew never reads or prints a GitLab token/);
   expect(studio.news[7]).toMatch(/Preview checks the server with the value and writes nothing; Save writes it/);
+  // Replace/Add a secret is offered for stdio, http and OpenAPI-URL REST servers only; a pasted OpenAPI document gets
+  // neither (studio v0.20.0 src/components/McpToolsPage.tsx:409-413, secretAction)
+  for (const l of [...lines, ...COMP.flatMap((c: any) => c.news || [])].filter((l: string) => /keychain entry/.test(l))) {
+    expect(l, l).toMatch(/stdio or http MCP server, or a REST server registered from an OpenAPI URL/);
+    expect(l, l).toMatch(/pasted OpenAPI document offers neither/);
+  }
+  // each release date is the registry's publish date in UTC (npm time: crew 0.23.0 2026-11-30T00:04:38Z)
+  expect(crew.date).toBe('2026-11-30');
+  expect(studio.date).toBe('2026-11-29');
   for (const l of some(/[Pp]ublish(es)?( a plan)? to (a )?Jira/, 2)) expect(l, l).toMatch(/[Nn]othing is sent until you confirm/);
   // phase plugins observe a job's events on consented topics: the reviewed lines, word for word
   expect(row('K12')).toBe('Phase plugins add a section to every job’s details, drawn from the job’s events; Plugins lists each one, with off and Remove.');
