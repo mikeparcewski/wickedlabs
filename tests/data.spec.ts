@@ -138,6 +138,9 @@ test('release claims keep their qualifiers (release-1104 review): the Agents box
   }
   // each release date is the registry's publish date in UTC (npm time: crew 0.23.0 2026-11-30T00:04:38Z)
   expect(crew.date).toBe('2026-11-30');
+  // "Use default" is not on every Advanced row: Helper isolation never has it, a pinned row and an Open network omit it
+  // (studio v0.20.0 src/components/AdvancedSettings.tsx:95-119, :366, :382, :429-441, :479)
+  for (const l of [...lines, ...COMP.flatMap((c: any) => c.news || [])].filter((l: string) => /Use default/.test(l))) expect(l, l).toMatch(/most rows you can change there have “Use default”/);
   expect(studio.date).toBe('2026-11-29');
   for (const l of some(/[Pp]ublish(es)?( a plan)? to (a )?Jira/, 2)) expect(l, l).toMatch(/[Nn]othing is sent until you confirm/);
   // phase plugins observe a job's events on consented topics: the reviewed lines, word for word
