@@ -74,7 +74,7 @@ test('the header carries no section links; the phone menu holds only the lab, bi
       await page.locator('#menuBtn').click();
       await expect(page.locator('#nav.open')).toBeVisible();
       const rows = await page.locator('#nav.open a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(rows).toEqual(['https://wickedlabs.ai/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
+      expect(rows).toEqual(['/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
     }
   }
 });

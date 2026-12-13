@@ -8,6 +8,11 @@ if (!pagePath || !sharedPath) throw new Error('Pass a built personal home HTML f
 const page = readFileSync(resolve(pagePath), 'utf8');
 let footer = page.match(/<footer class="footer" data-overview[^>]*>[\s\S]*?<\/footer>/)?.[0];
 if (!footer) throw new Error('The source page must render Footer with overview enabled.');
+// The source build makes its own site's links relative. Restore their canonical host
+// before applying the Labs navigation rule, so Agile links keep pointing to Agile.
+const sourceSite = page.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
+if (!sourceSite) throw new Error('The source page must declare its canonical URL.');
+footer = footer.replace(/href="(\/[^\"]*)"/g, (_match, href) => `href="${new URL(href, sourceSite).href}"`);
 footer = footer.replace(/(<div class="footer-cta">\s*<a href=")[^"]+/, '$1https://github.com/mikeparcewski/wickedlabs');
 const css = ['Wordmark.astro', 'Footer.astro', 'FooterDirectory.astro'].map(name => {
   const source = readFileSync(join(resolve(sharedPath), 'src/components', name), 'utf8');
