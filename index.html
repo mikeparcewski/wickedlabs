@@ -791,15 +791,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .footer-group>p{margin:12px 0 0;font-size:var(--text-body);line-height:1.6;color:var(--muted)}
 .footer-home-links,.footer-projects{list-style:none;margin:24px 0 0;padding:0}
 .footer-home-links{display:grid;gap:12px}
-.footer .footer-home-links a,.footer .footer-all-projects{color:var(--ink);font-size:var(--text-body);text-decoration:none;line-height:1.5}
-.footer-all-projects{display:inline-block;margin-top:24px}
+.footer .footer-home-links a{color:var(--ink);font-size:var(--text-body);text-decoration:none;line-height:1.5}
 .footer-projects{display:flex;flex-direction:column;gap:14px}
-.footer-projects a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:baseline;text-decoration:none;font-size:var(--text-body);line-height:1.5}
+.footer-projects a{display:inline-flex;gap:5px;align-items:baseline;text-decoration:none;font-size:var(--text-body);line-height:1.5}
 .footer-project-name{display:block;color:var(--ink);font-weight:var(--weight-strong)}
-.footer-project-name>span{color:var(--project-color);font-size:var(--text-caption)}
+.footer-project-arrow{color:var(--project-color)}
 .footer-project-purpose{display:block;color:var(--project-color);font-size:var(--text-caption);line-height:1.5}
 .footer .footer-projects a:hover .footer-project-name{color:var(--project-color)}
-.footer .footer-home-links a:hover,.footer .footer-all-projects:hover,.footer .footer-group-title:hover{text-decoration:underline;text-underline-offset:4px}
+.footer .footer-home-links a:hover,.footer .footer-group-title:hover{text-decoration:underline;text-underline-offset:4px}
 .footer-directory .footer-promo{margin-top:36px;min-width:0;border-left:2px solid var(--plane-control);contain:none}
 @media(max-width:1100px){.footer-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-labs{grid-row:2;grid-column:1/-1}.footer-bits{grid-column:2;grid-row:1}}
 @media(max-width:760px){.footer-destinations{grid-template-columns:minmax(0,1fr);gap:36px}.footer-labs,.footer-bits{grid-column:auto;grid-row:auto}.footer-projects{max-width:280px}.footer-home-links{display:flex;flex-wrap:wrap;gap:12px 24px}.footer-directory .footer-promo{margin-top:32px}}
@@ -830,7 +829,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <nav class="footer-destinations" aria-label="Explore Mike’s work">
     <div class="footer-group footer-agile">
       <a class="footer-group-title" href="https://wickedagile.com/" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer">Wicked Agile <span aria-hidden="true">↗</span></a>
-      <p>All the work.<br>One curious person.</p>
+      <p>All the work.<br> One curious person.</p>
       <ul class="footer-home-links">
         <li><a href="https://medium.com/@mike.parcewski" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer">Writing on Medium ↗</a></li>
         <li><a href="https://wickedagile.com/#experiments" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer">In practice ↗</a></li>
@@ -840,23 +839,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     </div>
     <div class="footer-group footer-labs">
       <a class="footer-group-title" href="/" rel="noopener noreferrer">Wicked Labs <span aria-hidden="true">↗</span></a>
-      <p>Agent execution, with controls.</p>
+      <p>Agent execution,<br> with controls.</p>
       <ul class="footer-projects">
         <li style="--project-color:var(--plane-experience)">
-          <a href="/#/studio" rel="noopener noreferrer"><span class="footer-project-purpose">Experience</span><span class="footer-project-name">studio <span aria-hidden="true">↗</span></span></a>
+          <a href="/#/studio" rel="noopener noreferrer"><span class="footer-project-name">studio</span> <span class="footer-project-purpose">(Experience)</span> <span class="footer-project-arrow" aria-hidden="true">→</span></a>
         </li><li style="--project-color:var(--plane-control)">
-          <a href="/#/crew" rel="noopener noreferrer"><span class="footer-project-purpose">Control</span><span class="footer-project-name">crew <span aria-hidden="true">↗</span></span></a>
+          <a href="/#/crew" rel="noopener noreferrer"><span class="footer-project-name">crew</span> <span class="footer-project-purpose">(Control)</span> <span class="footer-project-arrow" aria-hidden="true">→</span></a>
         </li><li style="--project-color:var(--plane-capability)">
-          <a href="/#/garden" rel="noopener noreferrer"><span class="footer-project-purpose">Capability</span><span class="footer-project-name">garden <span aria-hidden="true">↗</span></span></a>
+          <a href="/#/garden" rel="noopener noreferrer"><span class="footer-project-name">garden</span> <span class="footer-project-purpose">(Capability)</span> <span class="footer-project-arrow" aria-hidden="true">→</span></a>
         </li><li style="--project-color:var(--plane-foundation)">
-          <a href="/#/estate" rel="noopener noreferrer"><span class="footer-project-purpose">Foundation</span><span class="footer-project-name">estate <span aria-hidden="true">↗</span></span></a>
+          <a href="/#/estate" rel="noopener noreferrer"><span class="footer-project-name">estate</span> <span class="footer-project-purpose">(Foundation)</span> <span class="footer-project-arrow" aria-hidden="true">→</span></a>
         </li>
       </ul>
-      <a class="footer-all-projects" href="/#components" rel="noopener noreferrer">All projects ↗</a>
     </div>
     <div class="footer-group footer-bits">
       <a class="footer-group-title" href="https://bits.wickedagile.com/" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer">Wicked Bits <span aria-hidden="true">↗</span></a>
-      <p>Telling stories a different way.</p>
+      <p>Telling stories<br> a different way.</p>
     </div>
   </nav>
   <a class="footer-promo" href="https://bits.wickedagile.com/the-work-factory/" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer">
