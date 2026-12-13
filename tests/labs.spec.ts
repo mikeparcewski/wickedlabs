@@ -59,7 +59,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test('the header carries no section links; the phone menu holds only the lab, Mike, Medium and GitHub (operator, 2026-11-03)', async ({ page }) => {
+test('the header carries no section links; the phone menu holds only the lab, bits, Medium and GitHub (operator, 2026-11-03)', async ({ page }) => {
   for (const vp of [{ width: 1440, height: 700 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(vp);
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -74,20 +74,21 @@ test('the header carries no section links; the phone menu holds only the lab, Mi
       await page.locator('#menuBtn').click();
       await expect(page.locator('#nav.open')).toBeVisible();
       const rows = await page.locator('#nav.open a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(rows).toEqual(['https://wickedlabs.ai/', 'https://wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
+      expect(rows).toEqual(['https://wickedlabs.ai/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
     }
   }
 });
 
-test('the footer separates Mike’s personal experiments from Labs components', async ({ page }) => {
+test('the footer groups all Mike’s work, Labs projects with purposes, and Bits', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const f = page.locator('.fam-ft footer.footer');
   await expect(f).toHaveCount(1);
   await expect(page.locator('footer.byline, #notesBtn')).toHaveCount(0);
-  for (const name of ['studio', 'crew', 'garden', 'estate', 'Wicked Agile']) await expect(f.locator('.footer-links a', { hasText: name })).toHaveCount(1);
-  for (const head of ['Experience', 'Control', 'Capability', 'Foundation', 'By Mike']) await expect(f.locator('.footer-col-head', { hasText: head })).toHaveCount(1);
+  for (const name of ['Wicked Agile', 'Wicked Labs', 'Wicked Bits']) await expect(f.locator('.footer-group-title', { hasText: name })).toHaveCount(1);
+  await expect(f.locator('.footer-projects a')).toHaveCount(4);
+  await expect(f.locator('.footer-bits > p')).toHaveText('Telling stories a different way.');
   await expect(f.locator('.footer-cta a', { hasText: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mikeparcewski/wickedlabs');
-  await expect(f.locator('.footer-promo')).toHaveAttribute('href', 'https://wickedagile.com/#experiments');
+  await expect(f.locator('.footer-promo')).toHaveAttribute('href', 'https://bits.wickedagile.com/the-work-factory/');
   // it spans the page, as on the family sites, and follows the theme switch
   const box = await f.boundingBox();
   expect(box!.x).toBeLessThanOrEqual(1);
@@ -222,8 +223,7 @@ const RELEASE_WORDS = /coming soon|coming in|not yet|\b1\.[012]\b|deferred|in pr
 test('Bits is a peer experiment on Mike’s personal site, not a Labs section', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main #bits, main a[href*="bits.wickedagile.com"]')).toHaveCount(0);
-  await expect(page.locator('footer #bits')).toContainText('Wicked Bits is a separate experiment');
-  await expect(page.locator('footer #bits')).toHaveAttribute('href', 'https://wickedagile.com/#experiments');
+  await expect(page.locator('footer .footer-bits .footer-group-title')).toHaveAttribute('href', 'https://bits.wickedagile.com/');
   const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map(x => x.id).filter(id => ['components', 'workflows', 'start'].includes(id)));
   expect(order).toEqual(['components', 'workflows', 'start']);
 });
