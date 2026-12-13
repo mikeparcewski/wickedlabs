@@ -35,7 +35,7 @@ function watch(page: Page, baseURL: string) {
 }
 
 for (const vp of VIEWPORTS) {
-  test(`renders at ${vp.width}x${vp.height}: hero, follow a job, components, bits, workflows, start; no errors, sideways scroll or remote requests`, async ({ page, baseURL }) => {
+  test(`renders at ${vp.width}x${vp.height}: hero, follow a job, components, workflows, start; no errors, sideways scroll or remote requests`, async ({ page, baseURL }) => {
     const w = watch(page, baseURL!);
     await page.setViewportSize(vp);
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -44,7 +44,7 @@ for (const vp of VIEWPORTS) {
     await expect(page.locator('#follow .slide')).toHaveCount(6);
     await expect(page.locator('#chooseH')).toHaveText('Follow one job');
     await expect(page.locator('#components h2')).toHaveText('The components and their parts');
-    await expect(page.locator('#bits h2')).toHaveText('Bits');
+    await expect(page.locator('main #bits')).toHaveCount(0);
     await expect(page.locator('#workflows h2')).toHaveText('The workflows');
     await expect(page.locator('#start h2')).toHaveText('Start on your machine');
     // the follow-a-job controls are the page's own navigation and stay
@@ -74,18 +74,19 @@ test('the header carries no section links; the phone menu holds only the lab, bi
       await page.locator('#menuBtn').click();
       await expect(page.locator('#nav.open')).toBeVisible();
       const rows = await page.locator('#nav.open a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(rows).toEqual(['https://wickedlabs.ai/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
+      expect(rows).toEqual(['/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']);
     }
   }
 });
 
-test('the footer is the family footer bits carries (operator, 2026-11-03)', async ({ page }) => {
+test('the footer groups all Mike’s work, Labs projects with purposes, and Bits', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const f = page.locator('.fam-ft footer.footer');
   await expect(f).toHaveCount(1);
   await expect(page.locator('footer.byline, #notesBtn')).toHaveCount(0);
-  for (const name of ['studio', 'crew', 'garden', 'estate', 'bits']) await expect(f.locator('.footer-links a', { hasText: name })).toHaveCount(1);
-  for (const head of ['Experience', 'Control', 'Capability', 'Foundation', 'Media']) await expect(f.locator('.footer-col-head', { hasText: head })).toHaveCount(1);
+  for (const name of ['Wicked Agile', 'Wicked Labs', 'Wicked Bits']) await expect(f.locator('.footer-group-title', { hasText: name })).toHaveCount(1);
+  await expect(f.locator('.footer-projects a')).toHaveCount(4);
+  await expect(f.locator('.footer-bits > p')).toHaveText('Telling stories a different way.');
   await expect(f.locator('.footer-cta a', { hasText: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mikeparcewski/wickedlabs');
   await expect(f.locator('.footer-promo')).toHaveAttribute('href', 'https://bits.wickedagile.com/the-work-factory/');
   // it spans the page, as on the family sites, and follows the theme switch
@@ -219,16 +220,12 @@ type Card = { verb: string; id: string; title: string; command: string; delivers
 const CATALOG: { verbs: { id: string; title: string }[]; cards: Card[] } = JSON.parse(readFileSync(new URL('./fixtures/catalog-v2.json', import.meta.url), 'utf8'));
 const RELEASE_WORDS = /coming soon|coming in|not yet|\b1\.[012]\b|deferred|in progress|\bsoon\b/i;
 
-test('bits is its own section, after the components; the components section carries no bits card', async ({ page }) => {
+test('Bits is a peer experiment on Mike’s personal site, not a Labs section', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.locator('#components .bitc, #components a[href*="bits.wickedagile.com"]')).toHaveCount(0);
-  const card = page.locator('#bits a.pcard2.bitc');
-  await expect(card).toHaveCount(1);
-  await expect(card).toHaveAttribute('href', 'https://bits.wickedagile.com/the-work-factory/');
-  await expect(card.locator('.nm')).toHaveText('The Work: the one-shift factory');
-  await expect(page.locator('#bits a.bitsall')).toHaveAttribute('href', 'https://bits.wickedagile.com/');
-  const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((x) => x.id).filter((id) => ['components', 'bits', 'workflows', 'start'].includes(id)));
-  expect(order).toEqual(['components', 'bits', 'workflows', 'start']);
+  await expect(page.locator('main #bits, main a[href*="bits.wickedagile.com"]')).toHaveCount(0);
+  await expect(page.locator('footer .footer-bits .footer-group-title')).toHaveAttribute('href', 'https://bits.wickedagile.com/');
+  const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map(x => x.id).filter(id => ['components', 'workflows', 'start'].includes(id)));
+  expect(order).toEqual(['components', 'workflows', 'start']);
 });
 
 test('the workflows: every verb, workflow and option of the catalog, with its command, and no release labels', async ({ page }) => {
@@ -327,7 +324,7 @@ test('the detail sits beside the list on a laptop and opens under the picked wor
 
 test('inbound links keep working: #changes lands on the workflows, #start on the start command, below the workflows', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 700 });
-  for (const [hash, id] of [['#changes', 'workflows'], ['#workflows', 'workflows'], ['#start', 'start'], ['#bits', 'bits']]) {
+  for (const [hash, id] of [['#changes', 'workflows'], ['#workflows', 'workflows'], ['#start', 'start']]) {
     await page.goto('/' + hash, { waitUntil: 'networkidle' });
     await page.waitForTimeout(300);
     const top = await page.locator('#' + id).evaluate((el) => el.getBoundingClientRect().top);
